@@ -4,7 +4,10 @@ Finds showtimes with good adjacent seats on Fandango and publishes counts-only s
 
 ## Fandango: one honest session, never a probe
 
-- Never run a scan, `drop-watch`, the bot or any `/napi/` call from an agent. Fandango's robots.txt disallows `/napi/*`; the tool stays inside the lines only by being one human-paced session (README "Politeness budget"). A test that needs Fandango's answer reads a hand-built payload.
+- Agents may run the npm scripts that call Fandango (`scan`, `watch`, `all`, `scout-theatres`, `drops`) when David asks; they route every request through the politeness budget (David, 2026-12-12). Fandango's robots.txt disallows `/napi/*`, so the tool stays inside the lines only by being one human-paced session (README "Politeness budget"):
+  - one script at a time, never two in parallel, and never a hand-written `/napi/` fetch outside `src/fandango-api.mjs`;
+  - a 403, 429 or human check means stop and tell David; never retry around it.
+- A test that needs Fandango's answer reads a hand-built payload.
 - `data/`, `watchlist.json` and `public/signals.json` are live state, not fixtures. Never edit them from a test or a branch.
 
 ## Preview
