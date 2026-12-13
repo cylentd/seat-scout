@@ -269,13 +269,17 @@
         const shows = t.byDate.get(d) || [];
         const st = dayState(shows);
         const title = st === 'dark' ? `${shortDate(d)} — no show` : `${shortDate(d)} — ${shows.length} show${shows.length === 1 ? '' : 's'}, best: ${STATE_WORD[st]}`;
-        return `<span class="frame ${st}${isWeekend(d) ? ' we' : ''}" style="--f:${f}" title="${esc(title)}"></span>`;
+        // Day of month under each frame. Weekends, the 1st and the first frame
+        // are "major": the only numbers left when a phone narrows the frames.
+        const day = Number(d.slice(8));
+        const major = isWeekend(d) || day === 1 || f === 0;
+        return `<span class="cell${major ? '' : ' minor'}${isWeekend(d) ? ' we' : ''}"><span class="frame ${st}" style="--f:${f}" title="${esc(title)}"></span><span class="num" aria-hidden="true">${day}</span></span>`;
       }).join('');
       const centerShows = t.live.filter(s => seatTier(s) === 'center').length;
       const withSeat = t.live.filter(hasSeat).length;
       const sold = t.shows.filter(s => s.status === 'soldout').length;
       const best = t.best
-        ? `<span class="best">${pill(t.best)}<span class="when">${esc(t.best.dayLabel)} · ${esc(t.best.timeLabel)}</span></span>`
+        ? `<span class="best"><span class="lbl">Best</span>${pill(t.best)}<span class="when">${esc(t.best.dayLabel)} · ${esc(t.best.timeLabel)}</span></span>`
         : `<span class="best"><span class="pill none">${state.party === 'pair' ? 'No two together' : 'Front rows only'}</span><span>${state.party === 'pair' ? 'Nothing left side by side. Try solo.' : 'Only the neck-craning rows are left.'}</span></span>`;
       body = `
         <div class="film-wrap" aria-label="Best open seats by date">
