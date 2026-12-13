@@ -157,34 +157,32 @@
     const now = data.now;
     const theatresAll = data.movies.flatMap(m => m.theatres);
     const showCount = theatresAll.reduce((n, t) => n + t.live.length, 0);
-    const openSeats = theatresAll.reduce((n, t) => n + t.live.reduce((k, s) => k + (s.open ? s.open.center + s.open.midBack + s.open.flexible : 0), 0), 0);
     const centerShows = theatresAll.reduce((n, t) => n + t.live.filter(s => s.open && s.open.center > 0).length, 0);
     const pairShows = theatresAll.reduce((n, t) => n + t.live.filter(s => s.pairs.total > 0).length, 0);
     const soldCount = theatresAll.reduce((n, t) => n + t.shows.filter(s => s.status === 'soldout').length, 0);
     const houses = new Set(theatresAll.filter(t => t.onSale).map(t => t.id)).size;
     const titles = data.movies.map(m => m.title.toUpperCase()).join(' · ');
-    const formats = [...new Set(data.movies.flatMap(m => m.formats))];
-    const formatList = new Intl.ListFormat('en', { type: 'conjunction' }).format(formats);
+    const list = (xs) => new Intl.ListFormat('en', { type: 'conjunction' }).format(xs);
+    const movieList = list(data.movies.map(m => m.title));
+    const formatList = list([...new Set(data.movies.flatMap(m => m.formats))]);
     const metros = METRO_ORDER.filter(k => theatresAll.some(t => t.metro === k));
 
     const tick = [
-      `Now counting: ${titles}`,
-      `${showCount} showtimes ahead`,
-      `${openSeats.toLocaleString()} good seats open`,
-      `${centerShows} shows with center seats`,
-      `${pairShows} shows seat two together`,
-      soldCount ? `${soldCount} sold out` : 'Nothing sold out yet',
-      `${houses} theatres on sale`,
-      `Counts from ${stampPT(data.generatedAt)} PT`,
+      titles,
+      `${showCount} showtimes`,
+      `${centerShows} with center seats open`,
+      `${pairShows} with two seats together`,
+      soldCount ? `${soldCount} sold out` : 'None sold out',
+      `${houses} theatres`,
     ].map(s => `<span>${esc(s)}</span>`).join('');
 
     const marquee = `
       <section class="marquee" aria-label="Seat Scout">
-        <h1><span class="line">Good seats.</span><span class="line">Still open.</span><span class="line">One or two.</span></h1>
+        <h1><span class="line">Where the</span><span class="line">good seats</span><span class="line">are left.</span></h1>
         <div class="sub">
-          <p>The big screens (${esc(formatList)}), checked twice a day for <strong>open seats in the rows worth sitting in</strong>, solo or side by side. Skip the seat-map scavenger hunt. Pick a show, book it where you always do.</p>
+          <p>${esc(movieList)} in ${esc(formatList)} at ${houses} theatre${houses === 1 ? '' : 's'}. Each showtime shows how many center, mid-back and edge seats are still open, for one person or two side by side.</p>
           <div class="cta">
-            <a class="btn gold" href="#theatres">See what's open ${svg('arrow')}</a>
+            <a class="btn gold" href="#theatres">See showtimes ${svg('arrow')}</a>
           </div>
         </div>
         <div class="ticker" aria-hidden="true"><div class="track">${tick}${tick}</div></div>
@@ -275,7 +273,7 @@
 
     let body;
     if (!t.onSale) {
-      body = `<div class="waiting"><span class="pill wait">Not on sale yet</span> We're camped outside the box office. This lights up the moment tickets open.</div>`;
+      body = `<div class="waiting"><span class="pill wait">Not on sale yet</span> Showtimes appear here after tickets go on sale and the next count runs.</div>`;
     } else {
       const frames = days.map((d, f) => {
         const shows = t.byDate.get(d) || [];
@@ -350,7 +348,7 @@
       </section>`;
 
     if (!t.onSale) {
-      return head + `<p class="notice">Tickets for ${esc(movie.title)} aren't on sale here yet. We check twice a day; this page fills in the moment they open.</p>`;
+      return head + `<p class="notice">Tickets for ${esc(movie.title)} aren't on sale here yet. Showtimes appear here after tickets go on sale and the next count runs.</p>`;
     }
 
     const passWhen = (s) => state.when === 'any' || !s.workHours;
