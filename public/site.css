@@ -152,7 +152,6 @@ main {
 .ticker {
   margin: 0 -18px; padding: 9px 0; overflow: hidden; white-space: nowrap;
   border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #0d0a11; color: var(--gold); font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase;
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 .ticker .track { display: inline-flex; gap: 0; animation: scroll 42s linear infinite; }
 .ticker span { padding: 0 16px; }
