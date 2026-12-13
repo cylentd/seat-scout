@@ -321,6 +321,8 @@ points Vercel at `public/` as a plain static deploy; `.vercelignore` is an allow
 `public/`, `api/`, and `vercel.json` ever upload (never scan caches or `watchlist.json`).
 `signals.json` is gitignored and uploaded by each deploy, with a 10-minute edge cache.
 Deploy by hand with `npx vercel --prod --yes`; `scan-daily.bat` does it after every scan.
+Pushing to GitHub never deploys (`git.deploymentEnabled: false` in `vercel.json`): a build from
+git has no `signals.json`, so it would replace the live site with the 404 error page.
 
 ## Discord bot (`npm run bot` / `discord-bot.bat`)
 

@@ -4,6 +4,7 @@
   "buildCommand": null,
   "outputDirectory": "public",
   "cleanUrls": true,
+  "git": { "deploymentEnabled": false },
   "headers": [
     {
       "source": "/signals.json",
