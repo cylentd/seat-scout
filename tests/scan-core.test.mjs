@@ -715,3 +715,25 @@ test('computeTrend: new shows are listed in report order and counted with pairs'
   assert.equal(t.summary.newShows, 3);
   assert.equal(t.summary.newWithPairs, 2);
 });
+
+// A 70mm film show is tagged both "IMAX 70MM" and "IMAX" by Fandango (seen in
+// data/scan-latest.json), so a plain-IMAX target must be able to leave them out.
+test('matchingShowtimes: excludeFormats drops a show carrying any excluded format', () => {
+  const p = odysseyPayload(
+    showtime({ id: 1, filmFormat: [{ filterName: 'IMAX 70MM' }, { filterName: 'IMAX' }] }),
+    showtime({ id: 2, filmFormat: [{ filterName: 'IMAX' }] }),
+  );
+  const imax = { ...fd, formatFilter: 'IMAX' };
+  assert.deepEqual(matchingShowtimes(p, { ...imax, excludeFormats: ['IMAX 70MM'] }).map(s => s.id), [2]);
+  assert.deepEqual(matchingShowtimes(p, imax).map(s => s.id), [1, 2]);
+});
+
+test('expandTargets carries a movie\'s excludeFormats into each of its targets, and only its own', () => {
+  const c = { watchlist: { theatres: [{ id: 'T1', name: 'One' }], movies: [
+    { title: 'Alpha', match: 'Al', formats: ['IMAX'], excludeFormats: ['IMAX 70MM'] },
+    { title: 'Beta', match: 'Be', formats: ['IMAX'] },
+  ] } };
+  const [alpha, beta] = expandTargets(c);
+  assert.deepEqual(alpha.fandango.excludeFormats, ['IMAX 70MM']);
+  assert.equal('excludeFormats' in beta.fandango, false);
+});

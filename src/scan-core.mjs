@@ -20,6 +20,7 @@ export function matchingShowtimes(showtimesJson, fd) {
         for (const st of group.showtimes || []) {
           const formats = (st.filmFormat || []).map(f => f.filterName);
           if (!formats.includes(fd.formatFilter)) continue;
+          if ((fd.excludeFormats || []).some(x => formats.includes(x))) continue;
           out.push({
             movieTitle: movie.title,
             id: st.id,
@@ -132,6 +133,8 @@ export function expandTargets(cfg) {
             movieTitle: mv.title,
             formatFilter: format,
             scanDays, stopAfterEmptyDays, skipPairlessAfter,
+            // A 70mm show is also tagged "IMAX"; an IMAX target excludes it.
+            ...(mv.excludeFormats ? { excludeFormats: mv.excludeFormats } : {}),
           },
         });
       }

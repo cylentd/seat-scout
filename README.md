@@ -2,8 +2,8 @@
 
 Finds showtimes with good adjacent seats for hard-to-get movies, so you don't have to
 click through every date and time yourself. A local scanner watches a **watchlist** of
-movies × theatres (currently The Odyssey in IMAX 70mm at seven Bay Area and Los Angeles
-houses) and publishes counts-only **signals** to a static public site. All knobs live in
+movies × theatres (since 2026-12-12: Dune: Part Three in IMAX 70mm and IMAX, and Avengers:
+Doomsday in Dolby Cinema, at three Bay Area houses) and publishes counts-only **signals** to a static public site. All knobs live in
 `config.json`.
 
 ## How it works
@@ -424,7 +424,9 @@ script receives a serialised copy, so the legend, badges, and maps can't drift.
   slug and direct-booking link, plus `metro` (`bay` / `la`), `city`, `lat`, `lng` for
   the public site.
 - `watchlist.movies` — one entry per tracked movie: `title`, `match`, `movieId`,
-  `formats`, the subset of pool `theatres` it is contested at, and `mode`
+  `formats`, optional `excludeFormats` (a 70mm film show is also tagged `IMAX`, so a
+  plain-IMAX entry lists `["IMAX 70MM"]` here), the subset of pool `theatres` it is
+  contested at, and `mode`
   (`seats` tracks pair quality; `onsale` polls cheaply until tickets open).
   `expandTargets()` turns movies × theatres × formats into scan targets.
 - `tiers` — seat quality windows as **fractions**, derived per auditorium from its own

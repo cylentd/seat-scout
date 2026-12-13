@@ -8,13 +8,13 @@
     "theaterId": "AAOPK",
     "theaterSlug": "regal-hacienda-crossings-screenx-imax-and-rpx-aaopk",
     "chainCode": "REGL",
-    "movieTitleMatch": "The Odyssey",
-    "movieId": 241386,
+    "movieTitleMatch": "Dune: Part Three",
+    "movieId": 245188,
     "formatFilter": "IMAX 70MM",
     "scanDays": 40,
     "stopAfterEmptyDays": 4,
     "skipPairlessAfter": 2,
-    "movieTitle": "The Odyssey"
+    "movieTitle": "Dune: Part Three"
   },
   "watchlist": {
     "_comment": "expandTargets() turns each movie x its theatres x its formats into one target (same shape as the legacy top-level 'fandango' block). 'theatres' is a POOL of metadata; each movie references the subset it cares about by id, because scarcity is per-movie. 'mode': 'seats' tracks seat-pair quality; 'onsale' watches cheaply for tickets to open, then seats. Scan-window knobs are shared by every target.",
@@ -25,28 +25,35 @@
     "theatres": [
       { "id": "AAOPK", "name": "Regal Hacienda Crossings", "chainCode": "REGL", "slug": "regal-hacienda-crossings-screenx-imax-and-rpx-aaopk", "metro": "bay", "city": "Dublin", "lat": 37.7057, "lng": -121.8955, "directBooking": { "label": "Regal", "url": "https://www.regmovies.com/theatres/regal-hacienda-crossings-0347" } },
       { "id": "AANEM", "name": "AMC Metreon 16", "chainCode": "AMC", "slug": "amc-metreon-16-aanem", "metro": "bay", "city": "San Francisco", "lat": 37.7846, "lng": -122.4034 },
+      { "id": "AAQQA", "name": "AMC Bay Street 16", "chainCode": "AMC", "slug": "amc-bay-street-16-aaqqa", "metro": "bay", "city": "Emeryville", "lat": 37.8340, "lng": -122.2930 },
       { "id": "AAACD", "name": "TCL Chinese Theatres and IMAX", "chainCode": "", "metro": "la", "city": "Hollywood", "lat": 34.1022, "lng": -118.3410 },
       { "id": "AAAWX", "name": "Universal Cinema, an AMC Theatre", "chainCode": "AMC", "metro": "la", "city": "Universal City", "lat": 34.1365, "lng": -118.3536 },
       { "id": "AAVPA", "name": "Regal LA Live", "chainCode": "REGL", "metro": "la", "city": "Downtown LA", "lat": 34.0446, "lng": -118.2660 },
       { "id": "AAEDM", "name": "Regal Edwards Ontario Palace", "chainCode": "REGL", "metro": "la", "city": "Ontario", "lat": 34.0699, "lng": -117.5595 },
       { "id": "AABTB", "name": "Regal Irvine Spectrum", "chainCode": "REGL", "metro": "la", "city": "Irvine", "lat": 33.6505, "lng": -117.7438 }
     ],
+    "_movies_note": "The Odyssey (241386, IMAX 70MM at all 7 pool theatres) dropped 2026-12-12, months past release. Dune 3 and Avengers: Doomsday both open 2026-12-18 ('Dunesday'). Dune has the exclusive US IMAX window, so Avengers gets no US IMAX; Dolby Cinema is its premium format.",
     "movies": [
       {
-        "_note": "Format-scarce: contested only at 70mm houses. Track all of them for seat quality.",
-        "title": "The Odyssey", "match": "Odyssey", "movieId": 241386,
+        "_note": "Fandango lists the 70mm film run as its own title, 'Dune: Part Three - The IMAX 70MM Experience' (movieId 245188). The scarcest seats: Metreon's 7 PM shows Dec 17-20 sold out in minutes.",
+        "title": "Dune: Part Three", "match": "Dune: Part Three", "movieId": 245188,
         "formats": ["IMAX 70MM"],
-        "theatres": ["AAOPK", "AANEM", "AAACD", "AAAWX", "AAVPA", "AAEDM", "AABTB"],
+        "theatres": ["AAOPK", "AANEM"],
         "mode": "seats"
-      }
-    ],
-    "_movies_example": [
+      },
       {
-        "_note": "Release-scarce: add a tentpole here when it nears on-sale. 'onsale' mode polls cheaply for tickets to open, then flips to seat tracking for the opening window.",
-        "title": "Avengers: Doomsday", "match": "Avengers", "movieId": 0,
-        "formats": ["IMAX 70MM", "IMAX", "Dolby Cinema"],
-        "theatres": ["AAACD", "AAVPA", "AAAWX"],
-        "mode": "onsale"
+        "_note": "Digital IMAX under the main title (movieId 244800). 70mm shows are also tagged 'IMAX', so excludeFormats keeps them out of this target.",
+        "title": "Dune: Part Three", "match": "Dune: Part Three", "movieId": 244800,
+        "formats": ["IMAX"], "excludeFormats": ["IMAX 70MM"],
+        "theatres": ["AAOPK", "AANEM"],
+        "mode": "seats"
+      },
+      {
+        "_note": "Format name 'Dolby Cinema' is unverified against Fandango's filterName: if the first scan finds 0 shows, check the landing page's 'Playing now' formats and fix it here.",
+        "title": "Avengers: Doomsday", "match": "Avengers: Doomsday", "movieId": 237176,
+        "formats": ["Dolby Cinema"],
+        "theatres": ["AAQQA", "AANEM"],
+        "mode": "seats"
       }
     ]
   },
