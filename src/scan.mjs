@@ -27,7 +27,7 @@ import {
   isoPlusDays, matchingShowtimes, compactSeatMap, dateIsClean,
   ttlMs, daysBetween, pairTotals, sameTarget, targetKey,
   observeResults, appendHistory, pairlessStreak, calendarDates, calendarIsTheatreWide,
-  expandTargets, needsSeatMap, emptyRunEnded,
+  expandTargets, needsSeatMap, emptyRunEnded, seatMapFailure,
 } from './scan-core.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -194,6 +194,7 @@ async function watchRun(target, historyPath, outPaths, prev, today) {
         const sm = await apiGet(`/napi/seatMap/${show.hash}`);
         show.seatMap = compactSeatMap(sm);
         delete show.error;
+        delete show.seatMapGone;
         observed.add(String(show.id));
         const after = pairTotals(target, show);
         const d = after.pairs - before.pairs;
@@ -204,9 +205,14 @@ async function watchRun(target, historyPath, outPaths, prev, today) {
         const stats = `pairs ${before.pairs} → ${after.pairs}   usable ${before.usable} → ${after.usable}`;
         console.log(`  ${time}  ${stats.padEnd(STATS_W)}  ${tag}`);
       } catch (e) {
-        show.error = e.message.split(' for ')[0];
-        tally.failed++;
-        console.log(`  ${time}  ` + c.yellow(`seat map failed (${show.error})`));
+        const failure = seatMapFailure(e.message);
+        Object.assign(show, failure);
+        if (failure.seatMapGone) {
+          console.log(`  ${time}  no seat map on Fandango`);
+        } else {
+          tally.failed++;
+          console.log(`  ${time}  ` + c.yellow(`seat map failed (${show.error})`));
+        }
       }
     }
     save();
@@ -301,8 +307,9 @@ async function scanOneTarget(target, { fresh, start, today, isPrimary }) {
           observedIds.add(String(show.id));
           process.stdout.write('■');
         } catch (e) {
-          out.shows.push({ ...show, error: e.message.split(' for ')[0] });
-          process.stdout.write('✗');
+          const failure = seatMapFailure(e.message);
+          out.shows.push({ ...show, ...failure });
+          process.stdout.write(failure.seatMapGone ? '○' : '✗');
         }
       }
       console.log(` ${shows.length} show(s)`);
@@ -322,6 +329,7 @@ async function scanOneTarget(target, { fresh, start, today, isPrimary }) {
   const withSeats = counts.filter(s => s.seatMap).length;
   const soldout = counts.filter(s => s.type === 'soldout').length;
   const failed = counts.filter(s => s.error).length;
+  const gone = counts.filter(s => s.seatMapGone).length;
 
   // onsale mode: before tickets open the title simply isn't in the payload, so
   // zero shows is the "not on sale yet" signal, not an error. Once it appears,
@@ -330,7 +338,7 @@ async function scanOneTarget(target, { fresh, start, today, isPrimary }) {
     console.log('⏳ Not on sale yet — no showtimes for this title/format.');
     return;
   }
-  console.log(`Done. ${counts.length} showtimes: ${withSeats} with seat maps, ${soldout} sold out, ${failed} failed`);
+  console.log(`Done. ${counts.length} showtimes: ${withSeats} with seat maps, ${soldout} sold out, ${gone} with no seat map on Fandango, ${failed} failed`);
   if (failed || results.some(r => r.errors.length)) console.log('Incomplete — re-run to fill gaps.');
 }
 

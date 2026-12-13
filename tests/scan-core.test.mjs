@@ -4,7 +4,7 @@ import {
   isoPlusDays, matchingShowtimes, compactSeatMap, dateIsClean,
   ttlMs, daysBetween, pairTotals, targetKey, listMovies,
   observeResults, appendHistory, pairlessStreak, computeTrend, calendarDates,
-  expandTargets, needsSeatMap, emptyRunEnded,
+  expandTargets, needsSeatMap, emptyRunEnded, seatMapFailure,
 } from '../src/scan-core.mjs';
 import { cfg, auditorium, makeShow } from './helpers.mjs';
 
@@ -774,3 +774,22 @@ for (const [name, counts, expected] of [
     assert.equal(emptyRunEnded(counts, 4), expected);
   });
 }
+
+// A seat map Fandango answers 404 or 410 for is gone, not a gap: apiGet never
+// retries those (src/fandango-api.mjs), so re-asking on every run only spends
+// requests. Anything else (a timeout, a 500) is still a gap worth a retry.
+for (const [name, message, expected] of [
+  ['410 marks the seat map gone', 'HTTP 410 for https://www.fandango.com/napi/seatMap/v2-abc', { seatMapGone: true }],
+  ['404 marks the seat map gone', 'HTTP 404 for https://www.fandango.com/napi/seatMap/v2-abc', { seatMapGone: true }],
+  ['a server error stays an error', 'HTTP 500 for https://www.fandango.com/napi/seatMap/v2-abc', { error: 'HTTP 500' }],
+  ['a local failure stays an error', 'agent-browser eval failed (exit 1): boom', { error: 'agent-browser eval failed (exit 1): boom' }],
+]) {
+  test(`seatMapFailure: ${name}`, () => {
+    assert.deepEqual(seatMapFailure(message), expected);
+  });
+}
+
+test('dateIsClean: an available show whose seat map is gone is not a gap', () => {
+  const gone = { id: 1, type: 'available', expired: false, seatMapGone: true };
+  assert.equal(dateIsClean({ shows: [gone], errors: [] }), true);
+});

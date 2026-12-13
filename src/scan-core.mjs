@@ -52,7 +52,17 @@ export function compactSeatMap(sm) {
 
 export function dateIsClean(res) {
   return res && !res.errors?.length &&
-    res.shows.every(s => s.error == null && (s.type !== 'available' || s.expired || s.seatMap || s.seatMapSkipped));
+    res.shows.every(s => s.error == null && (s.type !== 'available' || s.expired || s.seatMap || s.seatMapSkipped || s.seatMapGone));
+}
+
+// How a failed seat-map request is stored on its show. 404 and 410 mean
+// Fandango has no seat map for that showtime; apiGet never retries them, so
+// the show is marked gone and its date counts as complete. Any other failure
+// is an error, which leaves a gap the next run fills.
+const SEAT_MAP_GONE = /^HTTP (404|410)$/; // magic-ok: HTTP Not Found and Gone status codes
+export function seatMapFailure(message) {
+  const reason = message.split(' for ')[0];
+  return SEAT_MAP_GONE.test(reason) ? { seatMapGone: true } : { error: reason };
 }
 
 // seatMapsFor "doable" spends seat-map requests only on times you can attend
