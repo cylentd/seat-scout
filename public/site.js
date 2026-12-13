@@ -271,7 +271,7 @@
         const title = st === 'dark' ? `${shortDate(d)} — no show` : `${shortDate(d)} — ${shows.length} show${shows.length === 1 ? '' : 's'}, best: ${STATE_WORD[st]}`;
         // Day of month under each frame. Weekends, the 1st and the first frame
         // are "major": the only numbers left when a phone narrows the frames.
-        const day = Number(d.slice(8));
+        const day = Number(d.slice(8)); // magic-ok: the DD in a YYYY-MM-DD string starts at index 8
         const major = isWeekend(d) || day === 1 || f === 0;
         return `<span class="cell${major ? '' : ' minor'}${isWeekend(d) ? ' we' : ''}"><span class="frame ${st}" style="--f:${f}" title="${esc(title)}"></span><span class="num" aria-hidden="true">${day}</span></span>`;
       }).join('');
