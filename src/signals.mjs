@@ -31,6 +31,7 @@ function showSignal(s) {
     timeLabel: s.timeLabel,
     part: s.part,                     // morning | afternoon | evening | night
     workHours: s.workHours,
+    afterMidnight: s.afterMidnight,   // starts before 6 AM: the night before's late show, never a Best pick
     tier: s.tierKey,                  // best pair tier, or null
     pairs: s.pairs,                   // { center, midBack, flexible, total } — adjacent groups of partySize
     open: s.open,                     // { center, midBack, flexible } — single open seats per tier (solo-goers)

@@ -94,12 +94,13 @@
   const seatCount = (s) => { const k = seatTier(s); return k ? (state.party === 'pair' ? s.pairs[k] : s.open[k]) : 0; };
   const hasSeat = (s) => s.status === 'available' && !!seatTier(s);
   const tierRank = (s) => { const k = seatTier(s); return k && TIER[k] ? TIER[k].rank : 9; };
-  // Best bets: off-hours first, best tier, then a sane time of day (an evening
+  // Best bets: after-midnight shows last (a 2:20 AM is nobody's best pick),
+  // then off-hours first, best tier, then a sane time of day (an evening
   // beats a 7 AM even on a Saturday), then the most seats, then soonest.
   const PART_PREF = { evening: 0, afternoon: 1, late: 2, morning: 3 };
   const partRank = (s) => PART_PREF[s.part] ?? 4;
   const rankShows = (shows) => [...shows].sort((a, b) =>
-    (a.workHours - b.workHours) || (tierRank(a) - tierRank(b)) || (partRank(a) - partRank(b)) || (seatCount(b) - seatCount(a)) ||
+    (!!a.afterMidnight - !!b.afterMidnight) || (a.workHours - b.workHours) || (tierRank(a) - tierRank(b)) || (partRank(a) - partRank(b)) || (seatCount(b) - seatCount(a)) ||
     a.dateISO.localeCompare(b.dateISO) || (minutesOf(a.timeLabel) - minutesOf(b.timeLabel)));
 
   const theatreScore = (shows) => {

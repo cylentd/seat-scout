@@ -135,11 +135,22 @@ export function practicality(ticketingDate) {
   return weekend || hour >= 17 ? 0 : 1;
 }
 
-// Rank: doable times first, then seat quality, then how many pairs, then soonest.
+// Fandango dates a show after midnight on the next day, so "Sun 2:20 AM" is
+// Saturday's last show. No multiplex opens its doors before 6 AM, so anything
+// starting earlier is a late-night show, not a morning one.
+const NIGHT_ENDS_HOUR = 6; // magic-ok: hour of day; shows before it belong to the night before
+
+export function afterMidnight(ticketingDate) {
+  return Number(ticketingDate.split('+')[1].split(':')[0]) < NIGHT_ENDS_HOUR;
+}
+
+// Rank: after-midnight shows last, then doable times first, then seat quality,
+// then how many pairs, then soonest.
 export function rankShows(analyzed) {
   const tierRank = s => (s.bestTier ? RANK[s.bestTier] : 9); // nomutate: 9 only has to exceed every real rank (0-3); 10 sorts the same
   const pairTotal = s => s.duos.center + s.duos.midBack + s.duos.flexible;
   return [...analyzed].sort((a, b) =>
+    (afterMidnight(a.ticketingDate) - afterMidnight(b.ticketingDate)) ||
     (practicality(a.ticketingDate) - practicality(b.ticketingDate)) ||
     (tierRank(a) - tierRank(b)) ||
     (pairTotal(b) - pairTotal(a)) ||

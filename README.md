@@ -383,6 +383,10 @@ The report is interactive:
   rank above weekday work-hours matinees, *then* seat quality breaks ties
   (`classify.practicality` + `rankShows`). A great seat you can't attend loses to a
   decent seat you can. Weekday-daytime shows are tagged "work hrs".
+- **After-midnight shows rank last**: a show starting before 6 AM is the night before's
+  late show (Fandango dates "Sun 2:20 AM" on Sunday), so it ranks below every other show
+  in the report's picks and the site's Best and Best bets (`classify.afterMidnight`). It
+  still appears in the day's list, and is a pick only when nothing else has seats.
 
 ## Project layout
 

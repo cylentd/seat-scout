@@ -26,6 +26,17 @@ test('top picks are ranked: weekend center show first', () => {
   assert.equal(m.topPicks[0].tierKey, 'center');
 });
 
+test('best pick skips a 2:20 AM show with more center pairs for an evening show', () => {
+  // Both Sunday, both center: 2:20 AM has two pairs (E8-E11), 7 PM has one (E8-E9).
+  const scan = { scannedAt: '2026-12-13T09:00:00.000Z', results: [{ date: '2026-12-20', shows: [
+    makeShow({ id: 1, ticketingDate: '2026-12-20+02:20', seats: auditorium({ E: [8, 9, 10, 11] }) }),
+    makeShow({ id: 2, ticketingDate: '2026-12-20+19:00', seats: auditorium({ E: [8, 9] }) }),
+  ] }] };
+  const m = buildReportModel(cfg, scan);
+  assert.equal(m.stats.bestPick.id, '2');
+  assert.deepEqual(m.topPicks.map(p => p.id), ['2', '1']);
+});
+
 test('days group chronologically with per-day pair counts', () => {
   const m = model();
   assert.deepEqual(m.days.map(d => d.dateISO), ['2026-08-01', '2026-08-03']);

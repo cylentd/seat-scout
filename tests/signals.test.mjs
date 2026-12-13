@@ -31,7 +31,7 @@ test('signals carry counts and booking links, never seat maps', () => {
   assert.equal(out.movies.length, 1);
   const th = out.movies[0].theatres[0];
   assert.deepEqual(th.shows.map(s => s.id), ['2', '1', '3', '4']);
-  const showKeys = ['bookingUrl', 'dateISO', 'dayLabel', 'id', 'open', 'pairs', 'part', 'pctFull', 'status', 'tier', 'timeLabel', 'usable', 'workHours'];
+  const showKeys = ['afterMidnight', 'bookingUrl', 'dateISO', 'dayLabel', 'id', 'open', 'pairs', 'part', 'pctFull', 'status', 'tier', 'timeLabel', 'usable', 'workHours'];
   assert.deepEqual(th.shows.map(s => Object.keys(s).sort()), [showKeys, showKeys, showKeys, showKeys]);
   assert.deepEqual(th.shows.map(s => Object.keys(s.open).sort()), Array(4).fill(['center', 'flexible', 'midBack']));
   assert.deepEqual(th.shows.map(s => 'seatMap' in s), [false, false, false, false]);
@@ -141,6 +141,13 @@ test('each show carries its day, clock label, part of day and weekday-work-hours
   assert.deepEqual(label('4'), ['2026-08-03', 'Mon Aug 3', '1:00 PM', 'afternoon', true]); // Monday 1 PM
 });
 
+test('each show says whether it starts after midnight, so the site can skip it for Best', () => {
+  const scan = oneShowScan({ opens: [{ E: [8, 9] }, { E: [8, 9] }] });
+  scan.results[0].shows[0].ticketingDate = '2026-08-01+02:20';
+  const shows = buildSignals([scan], liveCfg).movies[0].theatres[0].shows;
+  assert.deepEqual(shows.map(s => [s.timeLabel, s.afterMidnight]), [['2:20 AM', true], ['7:05 PM', false]]);
+});
+
 // The jump.aspx URL shape and its parameter names are pinned from the code (viewmodel bookingUrl);
 // the README only says "a Fandango booking link".
 test('each show links to its own Fandango seat-selection page', () => {
@@ -189,7 +196,7 @@ test('every level of the document carries exactly the reviewed fields', () => {
     'metro', 'mode', 'name', 'onSale', 'scannedAt', 'shows', 'stats',
   ]);
   assert.deepEqual(Object.keys(th.stats).sort(), ['bestPairs', 'soldout', 'total', 'withPairs']);
-  const showKeys = ['bookingUrl', 'dateISO', 'dayLabel', 'id', 'open', 'pairs', 'part', 'pctFull', 'status', 'tier', 'timeLabel', 'usable', 'workHours'];
+  const showKeys = ['afterMidnight', 'bookingUrl', 'dateISO', 'dayLabel', 'id', 'open', 'pairs', 'part', 'pctFull', 'status', 'tier', 'timeLabel', 'usable', 'workHours'];
   assert.deepEqual(th.shows.map(s => Object.keys(s).sort()), [showKeys, showKeys, showKeys, showKeys]);
   assert.deepEqual(th.shows.map(s => Object.keys(s.pairs).sort()), Array(4).fill(['center', 'flexible', 'midBack', 'total']));
   assert.deepEqual(th.shows.map(s => Object.keys(s.open).sort()), Array(4).fill(['center', 'flexible', 'midBack']));

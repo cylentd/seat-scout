@@ -1,7 +1,7 @@
 // Transforms scan data + tier analysis into a presentation-ready model.
 // This is the ONLY place that knows both the domain shape (classify.mjs output)
 // and what the view needs — components downstream stay dumb and pure.
-import { analyzeShow, rankShows, practicality } from '../classify.mjs';
+import { afterMidnight, analyzeShow, rankShows, practicality } from '../classify.mjs';
 import { computeTrend } from '../scan-core.mjs';
 import { TIERS, TIER_ORDER, seatCode } from './theme.mjs';
 import { fmtShowtime, partOfDay, pct } from './format.mjs';
@@ -68,6 +68,7 @@ function availableShowVM(cfg, analyzed) {
     timeLabel: t.timeLabel,
     part: partOfDay(t.hour),
     workHours: practicality(analyzed.ticketingDate) === 1,
+    afterMidnight: afterMidnight(analyzed.ticketingDate),
     tierKey: analyzed.bestTier,
     tierRank: analyzed.bestTier ? TIERS[analyzed.bestTier].rank : 99,
     badges: badgesFor(analyzed),
@@ -90,6 +91,7 @@ function unavailableShowVM(cfg, show) {
     timeLabel: t.timeLabel,
     part: partOfDay(t.hour),
     workHours: practicality(show.ticketingDate) === 1,
+    afterMidnight: afterMidnight(show.ticketingDate),
     tierKey: null,
     tierRank: 99,
     badges: [],

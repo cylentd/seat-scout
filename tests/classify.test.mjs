@@ -2,7 +2,7 @@
 // drifts, every report number is wrong. Row layout: 21 seats, cx = (n-1)/20.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeShow, practicality, rankShows } from '../src/classify.mjs';
+import { afterMidnight, analyzeShow, practicality, rankShows } from '../src/classify.mjs';
 import { cfg, auditorium, makeShow } from './helpers.mjs';
 
 const analyze = (openByRow, accessibleByRow) =>
@@ -373,6 +373,20 @@ test('rankShows: center beats mid-back regardless of pair count', () => {
   const center1 = { ticketingDate: '2026-08-02+19:00', bestTier: 'center', duos: { center: 1, midBack: 0, flexible: 0 } };
   const mid5 = { ticketingDate: '2026-08-01+19:00', bestTier: 'midBack', duos: { center: 0, midBack: 5, flexible: 0 } };
   assert.deepEqual(rankShows([mid5, center1]), [center1, mid5]);
+});
+
+test('afterMidnight: a show starting from midnight up to 6 AM is the night before\'s late show', () => {
+  assert.equal(afterMidnight('2026-12-20+00:00'), true);
+  assert.equal(afterMidnight('2026-12-20+02:20'), true);
+  assert.equal(afterMidnight('2026-12-20+05:59'), true);
+  assert.equal(afterMidnight('2026-12-20+06:00'), false);
+  assert.equal(afterMidnight('2026-12-19+23:59'), false);
+});
+
+test('rankShows: an after-midnight show ranks after every other show, even a work-hours one', () => {
+  const sunday220am = { ticketingDate: '2026-12-20+02:20', bestTier: 'center', duos: { center: 6, midBack: 0, flexible: 0 } };
+  const mondayMatinee = { ticketingDate: '2026-12-21+13:00', bestTier: 'flexible', duos: { center: 0, midBack: 0, flexible: 1 } };
+  assert.deepEqual(rankShows([sunday220am, mondayMatinee]), [mondayMatinee, sunday220am]);
 });
 
 test('rankShows returns a new array and leaves its input order alone', () => {
