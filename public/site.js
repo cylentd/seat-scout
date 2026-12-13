@@ -175,17 +175,15 @@
 
     const marquee = `
       <section class="marquee" aria-label="Seat Scout">
-        <h1><span class="line">Where the</span><span class="line">good seats</span><span class="line">are left.</span></h1>
-        <nav class="sub now-row" aria-label="Movies">
-          ${data.movies.map((m, i) => {
-            const n = new Set(m.theatres.filter(t => t.onSale).map(t => t.id)).size;
-            return `<a class="now${m.poster ? '' : ' no-poster'}" href="#movie-${i}">
-              ${m.poster ? `<img src="${esc(m.poster)}" alt="" width="64" height="96" referrerpolicy="no-referrer">` : ''}
-              <span class="now-title">${esc(m.title)}</span>
-              <span class="now-meta">${n ? `${n} theatre${n === 1 ? '' : 's'}` : 'Not on sale yet'}</span>
-            </a>`;
-          }).join('')}
-        </nav>
+        <div class="bill">
+          <h1><span class="line">Where the</span><span class="line">good seats</span><span class="line">are left.</span></h1>
+          <nav class="sheets" aria-label="Movies">
+            ${data.movies.map((m, i) => `<a class="sheet" href="#movie-${i}">
+              ${m.poster ? `<img src="${esc(m.poster)}" alt="" width="150" height="225" referrerpolicy="no-referrer">` : `<span class="blank" aria-hidden="true">${esc(m.title)}</span>`}
+              <span class="sheet-title">${esc(m.title)}</span>
+            </a>`).join('')}
+          </nav>
+        </div>
         <div class="ticker" aria-hidden="true"><div class="track">${tick}${tick}</div></div>
       </section>`;
 

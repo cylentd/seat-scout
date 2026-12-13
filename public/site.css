@@ -122,21 +122,30 @@ main {
 .marquee .sub p strong { color: var(--ivory); font-weight: 500; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; }
 
-/* the two (or more) movies on the bill, each a jump to its section */
-.marquee .now-row { display: flex; flex-wrap: wrap; gap: 12px; }
-.now {
-  flex: 1 1 240px; max-width: 340px; display: grid; grid-template-columns: 48px 1fr; gap: 2px 14px; align-items: center;
-  min-height: var(--tap); padding: 8px 16px 8px 8px; border-radius: 8px; text-decoration: none;
-  border: 1px solid var(--line-2); background: var(--house-2); color: var(--ivory);
-  transition: transform .15s, border-color .15s;
+/* the bill: headline, then the movies' one-sheets, framed like a lobby poster case.
+   Each sheet jumps to its movie's section. Beside the headline from 900 px up. */
+.bill { display: grid; gap: 22px; margin-bottom: 22px; }
+.sheets { display: flex; gap: 16px; animation: rise .7s .24s both; }
+.sheet {
+  flex: 0 1 132px; display: grid; gap: 10px; text-decoration: none; color: var(--muted);
+  transition: transform .2s, color .2s;
 }
-.now.no-poster { grid-template-columns: 1fr; padding-left: 16px; }
-.now img { grid-row: span 2; width: 48px; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; background: var(--house); }
-.now-title { align-self: end; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 1.2rem; line-height: 1; letter-spacing: .01em; }
-.now-meta { align-self: start; color: var(--muted); font-size: .82rem; }
-.now:hover { border-color: var(--gold); transform: translateY(-1px); }
-.now:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sheet img, .sheet .blank {
+  display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px;
+  background: var(--house); border: 1px solid var(--line-2);
+  box-shadow: 0 0 0 4px #0a080d, 0 0 0 5px var(--line), 0 22px 40px -20px rgba(0, 0, 0, .95);
+  transition: box-shadow .2s;
+}
+.sheet .blank { display: grid; place-items: center; padding: 10px; text-align: center; font-family: var(--display); font-weight: 800; text-transform: uppercase; color: var(--ivory); }
+.sheet-title { font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; line-height: 1.3; }
+.sheet:hover { transform: translateY(-3px); color: var(--gold); }
+.sheet:hover img, .sheet:hover .blank { box-shadow: 0 0 0 4px #0a080d, 0 0 0 5px var(--gold), 0 22px 40px -20px rgba(0, 0, 0, .95); }
+.sheet:focus-visible { outline: 2px solid var(--gold); outline-offset: 8px; border-radius: 3px; }
 .movie { scroll-margin-top: 16px; }
+@media (min-width: 900px) {
+  .bill { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; margin-bottom: 30px; }
+  .sheet { flex-basis: 150px; }
+}
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap);
   padding: 10px 16px; border-radius: 6px; text-decoration: none; cursor: pointer;
@@ -166,10 +175,6 @@ main {
   .marquee h1 { font-size: clamp(3.4rem, 9vw, 6.4rem); }
   .marquee .sub { grid-template-columns: minmax(0, 1fr) auto; gap: 18px 40px; align-items: end; margin: 22px 0 26px; }
   .marquee .sub p { font-size: 1.08rem; }
-  .marquee .now-row { gap: 16px; }
-  .now { grid-template-columns: 64px 1fr; }
-  .now img { width: 64px; }
-  .now-title { font-size: 1.5rem; }
   .ticker { margin: 0 calc(-1 * clamp(24px, 5vw, 56px)); padding: 10px 0; font-size: .8rem; letter-spacing: .06em; }
   .ticker span { padding: 0 22px; }
   .ticker span::before { margin-right: 22px; font-size: .6rem; }
