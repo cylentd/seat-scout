@@ -430,6 +430,10 @@ script receives a serialised copy, so the legend, badges, and maps can't drift.
   contested at, and `mode`
   (`seats` tracks pair quality; `onsale` polls cheaply until tickets open).
   `expandTargets()` turns movies × theatres × formats into scan targets.
+  Optional `poster` is the art the public site shows beside the title; a movie
+  listed once per format takes the first entry that has one. The public site shows
+  only the movies listed here, in this order; a scan cache left from a movie taken
+  off the list stays off the site.
 - `tiers` — seat quality windows as **fractions**, derived per auditorium from its own
   seat coordinates (row depth 0 front → 1 back, x 0 left → 1 right): `frontFrac`
   excludes the front rows; `center` and `midBack` are depth × x windows; anything

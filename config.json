@@ -43,6 +43,7 @@
       {
         "_note": "70mm shows are listed under the main title (movieId 244800), not the separate '70MM Experience' title (245188) that the scout did not find.",
         "title": "Dune: Part Three", "match": "Dune: Part Three", "movieId": 244800,
+        "poster": "https://images.fandango.com/ImageRenderer/640/0/redesign/static/img/default_poster--dark-mode.png/0/images/masterrepository/Fandango/244800/dunepart3_presale.jpg",
         "formats": ["IMAX 70MM"],
         "theatres": ["AAOPK"],
         "mode": "seats"
@@ -57,6 +58,7 @@
       {
         "_note": "No US IMAX for Avengers; Dolby Cinema is AMC's premium room.",
         "title": "Avengers: Doomsday", "match": "Avengers: Doomsday", "movieId": 237176,
+        "poster": "https://images.fandango.com/ImageRenderer/640/0/redesign/static/img/default_poster--dark-mode.png/0/images/masterrepository/Fandango/237176/Doomsday_payoff_presale.jpg",
         "formats": ["Dolby Cinema"],
         "theatres": ["AADYN", "AAYTC", "AAECU"],
         "mode": "seats"

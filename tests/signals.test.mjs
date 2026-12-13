@@ -324,6 +324,32 @@ test('a movie carries its mode: seats by default, onsale when the target is an o
   assert.equal(buildSignals([oneShowScan({ extra: { mode: 'onsale' } })], liveCfg).movies[0].mode, 'onsale');
 });
 
+// The watchlist is the marquee: once it names movies, a scan cache left over
+// from a movie taken off it (The Odyssey) stays off the site, and the movies
+// appear in watchlist order rather than cache-file order.
+const listing = (...movies) => ({ ...liveCfg, watchlist: { ...liveCfg.watchlist, movies } });
+
+test('a watchlist that names movies shows only those, in watchlist order', () => {
+  const scans = ['Gone', 'Beta', 'Alpha'].map((title, i) => oneShowScan({ theaterId: `T${i}`, title }));
+  const cfgNow = listing({ title: 'Alpha', formats: ['IMAX'] }, { title: 'Beta', formats: ['IMAX'] });
+  assert.deepEqual(buildSignals(scans, cfgNow).movies.map(m => m.title), ['Alpha', 'Beta']);
+});
+
+test('a movie carries the poster of its first watchlist entry that has one', () => {
+  const cfgNow = listing(
+    { title: 'Alpha', formats: ['IMAX'] },
+    { title: 'Alpha', formats: ['Dolby'], poster: 'https://img.example/alpha.jpg' },
+    { title: 'Alpha', formats: ['3D'], poster: 'https://img.example/alpha-2.jpg' },
+  );
+  const [movie] = buildSignals([oneShowScan({ title: 'Alpha' })], cfgNow).movies;
+  assert.equal(movie.poster, 'https://img.example/alpha.jpg');
+});
+
+test('a movie with no poster in the watchlist has no poster key', () => {
+  const [movie] = buildSignals([oneShowScan({ title: 'Alpha' })], listing({ title: 'Alpha', formats: ['IMAX'] })).movies;
+  assert.equal('poster' in movie, false);
+});
+
 test('no scans gives an empty movie list', () => {
   assert.deepEqual(buildSignals([], liveCfg).movies, []);
 });

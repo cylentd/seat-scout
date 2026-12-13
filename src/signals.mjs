@@ -96,13 +96,35 @@ export function buildSignals(scans, liveCfg) {
     m.formats.add(e.format);
     m.theatres.push(e.theatre);
   }
-  const movies = [...byMovie.values()].map(m => ({
-    title: m.title,
-    mode: m.mode,
-    formats: [...m.formats],
-    theatres: m.theatres.sort((a, b) => b.stats.bestPairs - a.stats.bestPairs),
-  }));
+  const listed = watchlistTitles(liveCfg);
+  const movies = [...byMovie.values()]
+    .filter(m => !listed.length || listed.includes(m.title))
+    .sort((a, b) => listed.indexOf(a.title) - listed.indexOf(b.title))
+    .map(m => {
+      const poster = posterFor(liveCfg, m.title);
+      return {
+        title: m.title,
+        mode: m.mode,
+        formats: [...m.formats],
+        ...(poster ? { poster } : {}),
+        theatres: m.theatres.sort((a, b) => b.stats.bestPairs - a.stats.bestPairs),
+      };
+    });
   return { generatedAt: new Date().toISOString(), movies };
+}
+
+// The watchlist is the marquee. Once it names movies, only those are shown, in
+// its order; a cache left from a movie taken off it stays off the site. With no
+// movies named (a legacy single-target config) every scanned movie is shown.
+function watchlistTitles(liveCfg) {
+  return [...new Set((liveCfg.watchlist?.movies || []).map(mv => mv.title))];
+}
+
+// Poster art is set per watchlist entry; a title listed once per format takes
+// the first entry that has one.
+function posterFor(liveCfg, title) {
+  const hit = (liveCfg.watchlist?.movies || []).find(mv => mv.title === title && mv.poster);
+  return hit ? hit.poster : null;
 }
 
 // Every per-target cache, with a legacy single-target fallback.

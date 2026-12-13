@@ -13,6 +13,9 @@
   };
   const CHAIN = { REGL: 'Regal', AMC: 'AMC', CNMK: 'Cinemark' };
   const chainName = (c) => c ? (CHAIN[c] || c) : null;
+  // Area filter: only metros that have a theatre on the marquee get a button.
+  const METRO = { bay: 'Bay Area', la: 'Los Angeles' };
+  const METRO_ORDER = Object.keys(METRO);
   const ICON = {
     morning:   '<path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
     afternoon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/>',
@@ -157,8 +160,11 @@
     const centerShows = theatresAll.reduce((n, t) => n + t.live.filter(s => s.open && s.open.center > 0).length, 0);
     const pairShows = theatresAll.reduce((n, t) => n + t.live.filter(s => s.pairs.total > 0).length, 0);
     const soldCount = theatresAll.reduce((n, t) => n + t.shows.filter(s => s.status === 'soldout').length, 0);
-    const houses = theatresAll.filter(t => t.onSale).length;
+    const houses = new Set(theatresAll.filter(t => t.onSale).map(t => t.id)).size;
     const titles = data.movies.map(m => m.title.toUpperCase()).join(' · ');
+    const formats = [...new Set(data.movies.flatMap(m => m.formats))];
+    const formatList = new Intl.ListFormat('en', { type: 'conjunction' }).format(formats);
+    const metros = METRO_ORDER.filter(k => theatresAll.some(t => t.metro === k));
 
     const tick = [
       `Now counting: ${titles}`,
@@ -167,7 +173,7 @@
       `${centerShows} shows with center seats`,
       `${pairShows} shows seat two together`,
       soldCount ? `${soldCount} sold out` : 'Nothing sold out yet',
-      `${houses} houses, SF to Irvine`,
+      `${houses} theatres on sale`,
       `Counts from ${stampPT(data.generatedAt)} PT`,
     ].map(s => `<span>${esc(s)}</span>`).join('');
 
@@ -175,7 +181,7 @@
       <section class="marquee" aria-label="Seat Scout">
         <h1><span class="line">Good seats.</span><span class="line">Still open.</span><span class="line">One or two.</span></h1>
         <div class="sub">
-          <p>Every IMAX 70mm house from San Francisco to Irvine, checked twice a day for <strong>open seats in the rows worth sitting in</strong>, solo or side by side. Skip the seat-map scavenger hunt. Pick a show, book it where you always do.</p>
+          <p>The big screens (${esc(formatList)}), checked twice a day for <strong>open seats in the rows worth sitting in</strong>, solo or side by side. Skip the seat-map scavenger hunt. Pick a show, book it where you always do.</p>
           <div class="cta">
             <a class="btn gold" href="#theatres">See what's open ${svg('arrow')}</a>
           </div>
@@ -197,13 +203,12 @@
             ${locBtn}
           </div>
         </div>
-        <div class="ctl-group"><span class="ctl-label">Area</span>
+        ${metros.length > 1 ? `<div class="ctl-group"><span class="ctl-label">Area</span>
           <div class="seg">
             <button type="button" data-metro="all" aria-pressed="${state.metro === 'all'}">All</button>
-            <button type="button" data-metro="bay" aria-pressed="${state.metro === 'bay'}">Bay Area</button>
-            <button type="button" data-metro="la" aria-pressed="${state.metro === 'la'}">Los Angeles</button>
+            ${metros.map(k => `<button type="button" data-metro="${k}" aria-pressed="${state.metro === k}">${METRO[k]}</button>`).join('')}
           </div>
-        </div>
+        </div>` : ''}
         <span class="legend" title="Where the best open pair sits"><span class="g"><i></i>Center</span><span class="s"><i></i>Mid-back</span><span class="b"><i></i>Edge</span></span>
         ${state.locErr ? `<span class="ctl-note err">${esc(state.locErr)}</span>` : ''}
       </div>`;
@@ -224,11 +229,14 @@
       const onSale = m.theatres.some(t => t.onSale);
       return `
         <section class="movie">
-          <div class="movie-head">
-            <span class="eyebrow">Now showing</span>
-            <h2>${esc(m.title)}</h2>
-            ${m.formats.map(f => `<span class="badge">${esc(f)}</span>`).join('')}
-            <span class="span">${ths.length} theatre${ths.length === 1 ? '' : 's'}${onSale ? ` · through ${esc(shortDate(m.lastDate))}` : ' · not on sale yet'}</span>
+          <div class="movie-head${m.poster ? ' has-poster' : ''}">
+            ${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="${esc(m.title)} poster" width="140" height="210" loading="lazy" referrerpolicy="no-referrer">` : ''}
+            <div class="movie-info">
+              <span class="eyebrow">Now showing</span>
+              <h2>${esc(m.title)}</h2>
+              ${m.formats.map(f => `<span class="badge">${esc(f)}</span>`).join('')}
+              <span class="span">${ths.length} theatre${ths.length === 1 ? '' : 's'}${onSale ? ` · through ${esc(shortDate(m.lastDate))}` : ' · not on sale yet'}</span>
+            </div>
           </div>
           <div class="theatres">${cards || `<p class="notice">Nothing in this area plays ${esc(m.title)} in ${esc(m.formats.join(' / '))}. Widen the map.</p>`}</div>
         </section>`;
