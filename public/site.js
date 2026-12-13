@@ -162,9 +162,6 @@
     const soldCount = theatresAll.reduce((n, t) => n + t.shows.filter(s => s.status === 'soldout').length, 0);
     const houses = new Set(theatresAll.filter(t => t.onSale).map(t => t.id)).size;
     const titles = data.movies.map(m => m.title.toUpperCase()).join(' · ');
-    const list = (xs) => new Intl.ListFormat('en', { type: 'conjunction' }).format(xs);
-    const movieList = list(data.movies.map(m => m.title));
-    const formatList = list([...new Set(data.movies.flatMap(m => m.formats))]);
     const metros = METRO_ORDER.filter(k => theatresAll.some(t => t.metro === k));
 
     const tick = [
@@ -180,7 +177,6 @@
       <section class="marquee" aria-label="Seat Scout">
         <h1><span class="line">Where the</span><span class="line">good seats</span><span class="line">are left.</span></h1>
         <div class="sub">
-          <p>${esc(movieList)} in ${esc(formatList)} at ${houses} theatre${houses === 1 ? '' : 's'}. Each showtime shows how many center, mid-back and edge seats are still open, for one person or two side by side.</p>
           <div class="cta">
             <a class="btn gold" href="#theatres">See showtimes ${svg('arrow')}</a>
           </div>
@@ -273,7 +269,7 @@
 
     let body;
     if (!t.onSale) {
-      body = `<div class="waiting"><span class="pill wait">Not on sale yet</span> Showtimes appear here after tickets go on sale and the next count runs.</div>`;
+      body = `<div class="waiting"><span class="pill wait">Not on sale yet</span></div>`;
     } else {
       const frames = days.map((d, f) => {
         const shows = t.byDate.get(d) || [];
@@ -348,7 +344,7 @@
       </section>`;
 
     if (!t.onSale) {
-      return head + `<p class="notice">Tickets for ${esc(movie.title)} aren't on sale here yet. Showtimes appear here after tickets go on sale and the next count runs.</p>`;
+      return head + `<p class="notice">Tickets for ${esc(movie.title)} aren't on sale here yet.</p>`;
     }
 
     const passWhen = (s) => state.when === 'any' || !s.workHours;
