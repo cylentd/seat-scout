@@ -226,6 +226,7 @@ main {
 .th-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--muted); font-size: .82rem; align-items: center; }
 .th-meta .dot::before { content: '·'; color: var(--dim); }
 .th-meta .dist { color: var(--ivory); font-family: var(--mono); font-size: .78rem; }
+.th-meta .fmt { color: var(--gold); font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; }
 .arrow { grid-area: arrow; align-self: start; color: var(--dim); transition: transform .15s, color .15s; }
 .arrow svg { width: 22px; height: 22px; }
 

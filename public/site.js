@@ -215,7 +215,12 @@
 
     let cardIndex = 0;
     const movies = data.movies.map(m => {
-      let ths = m.theatres.filter(t => state.metro === 'all' || t.metro === state.metro);
+      // A theatre tracked in two formats has one card per format. A format with
+      // no showtimes there is dropped when the theatre's other format has some
+      // (Sunnyvale lists Avengers as Dolby only); a theatre with nothing at all
+      // keeps its card, which reads "not on sale yet".
+      const showing = new Set(m.theatres.filter(t => t.onSale).map(t => t.id));
+      let ths = m.theatres.filter(t => (state.metro === 'all' || t.metro === state.metro) && (t.onSale || !showing.has(t.id)));
       for (const t of ths) t.miles = (state.loc && typeof t.lat === 'number') ? milesBetween(state.loc, t) : null;
       ths = ths.sort((a, b) => state.sort === 'nearest' && state.loc
         ? ((a.miles ?? 1e9) - (b.miles ?? 1e9)) || (b.score - a.score)
@@ -225,8 +230,9 @@
       const days = [];
       for (let d = now.dateISO; d <= m.lastDate && days.length < 31; d = addDays(d, 1)) days.push(d);
 
-      const cards = ths.map(t => theatreCard(t, days, cardIndex++)).join('');
+      const cards = ths.map(t => theatreCard(m, t, days, cardIndex++)).join('');
       const onSale = m.theatres.some(t => t.onSale);
+      const houseCount = new Set(ths.map(t => t.id)).size;
       return `
         <section class="movie">
           <div class="movie-head${m.poster ? ' has-poster' : ''}">
@@ -235,7 +241,7 @@
               <span class="eyebrow">Now showing</span>
               <h2>${esc(m.title)}</h2>
               ${m.formats.map(f => `<span class="badge">${esc(f)}</span>`).join('')}
-              <span class="span">${ths.length} theatre${ths.length === 1 ? '' : 's'}${onSale ? ` · through ${esc(shortDate(m.lastDate))}` : ' · not on sale yet'}</span>
+              <span class="span">${houseCount} theatre${houseCount === 1 ? '' : 's'}${onSale ? ` · through ${esc(shortDate(m.lastDate))}` : ' · not on sale yet'}</span>
             </div>
           </div>
           <div class="theatres">${cards || `<p class="notice">Nothing in this area plays ${esc(m.title)} in ${esc(m.formats.join(' / '))}. Widen the map.</p>`}</div>
@@ -253,8 +259,13 @@
           </div>
         </div>`;
 
-  function theatreCard(t, days, i) {
+  // A card's link names the theatre, movie and format, so two formats at one
+  // theatre (or two movies at one theatre) each open their own showtimes.
+  const streamHref = (m, t) => `#/t/${esc(t.id)}/${esc(encodeURIComponent(m.title))}/${esc(encodeURIComponent(t.format))}`;
+
+  function theatreCard(m, t, days, i) {
     const meta = [
+      `<span class="fmt">${esc(t.format)}</span>`,
       t.chain ? esc(chainName(t.chain)) : null,
       t.city ? esc(t.city) : null,
       t.miles != null ? `<span class="dist">${fmtMiles(t.miles)}</span>` : null,
@@ -293,7 +304,7 @@
     }
 
     return `
-      <a class="th" href="#/t/${esc(t.id)}" style="--i:${i}" aria-label="${esc(t.name)}">
+      <a class="th" href="${streamHref(m, t)}" style="--i:${i}" aria-label="${esc(t.name)}, ${esc(t.format)}">
         <div class="th-head">
           <h3 class="th-name">${esc(t.name)}</h3>
           <div class="th-meta">${meta}</div>
@@ -304,9 +315,15 @@
   }
 
   // ----- theatre view -----
-  function renderTheatre(data, id) {
+  // The exact (theatre, movie, format) stream when the link names one; an old
+  // theatre-only link falls back to the first stream at that theatre.
+  function renderTheatre(data, id, title, format) {
     let movie = null, t = null;
-    for (const m of data.movies) { const hit = m.theatres.find(x => x.id === id); if (hit) { movie = m; t = hit; break; } }
+    const exact = (m, x) => x.id === id && (!title || m.title === title) && (!format || x.format === format);
+    for (const pass of [exact, (m, x) => x.id === id]) {
+      for (const m of data.movies) { const hit = m.theatres.find(x => pass(m, x)); if (hit) { movie = m; t = hit; break; } }
+      if (t) break;
+    }
     if (!t) return `<a class="back" href="#/">${svg('back')} All theatres</a><p class="notice">That theatre isn't on the marquee.</p>`;
     const now = data.now;
 
@@ -426,8 +443,9 @@
   function render() {
     if (!state.data) return;
     derive(state.data);
-    const m = /^#\/t\/([A-Za-z0-9_-]+)/.exec(location.hash);
-    app.innerHTML = m ? renderTheatre(state.data, m[1]) : renderLanding(state.data);
+    const m = /^#\/t\/([A-Za-z0-9_-]+)(?:\/([^/]+)\/([^/]+))?/.exec(location.hash);
+    const dec = (s) => { try { return s ? decodeURIComponent(s) : null; } catch { return null; } };
+    app.innerHTML = m ? renderTheatre(state.data, m[1], dec(m[2]), dec(m[3])) : renderLanding(state.data);
     if (m) window.scrollTo({ top: 0 });
   }
   window.addEventListener('hashchange', render);
