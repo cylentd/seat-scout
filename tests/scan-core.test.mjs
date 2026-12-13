@@ -4,7 +4,7 @@ import {
   isoPlusDays, matchingShowtimes, compactSeatMap, dateIsClean,
   ttlMs, daysBetween, pairTotals, targetKey, listMovies,
   observeResults, appendHistory, pairlessStreak, computeTrend, calendarDates,
-  expandTargets, needsSeatMap,
+  expandTargets, needsSeatMap, emptyRunEnded,
 } from '../src/scan-core.mjs';
 import { cfg, auditorium, makeShow } from './helpers.mjs';
 
@@ -761,3 +761,16 @@ test('expandTargets carries the watchlist\'s seatMapsFor into every target', () 
     movies: [{ title: 'Alpha', match: 'Al', formats: ['F1'] }] } };
   assert.equal(expandTargets(c)[0].fandango.seatMapsFor, 'doable');
 });
+
+// The run ends after `limit` empty days in a row, but only once a show has
+// been seen: empty days before opening night are pre-sale, not the end.
+for (const [name, counts, expected] of [
+  ['empty days before any show never end the run', [0, 0, 0, 0, 0, 0], false],
+  ['limit empty days after a show end the run', [0, 3, 0, 0, 0, 0], true],
+  ['one short of the limit after a show keeps going', [2, 0, 0, 0], false],
+  ['a show inside the gap resets the count', [2, 0, 0, 1, 0, 0, 0], false],
+]) {
+  test(`emptyRunEnded: ${name}`, () => {
+    assert.equal(emptyRunEnded(counts, 4), expected);
+  });
+}

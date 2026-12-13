@@ -63,6 +63,19 @@ export function needsSeatMap(show, fd) {
   return fd.seatMapsFor !== SEAT_MAPS_DOABLE || practicality(show.ticketingDate) === 0;
 }
 
+// `counts` is the show count per scanned date, in order. The run is over once
+// `limit` dates in a row are empty after at least one show was seen. Empty
+// dates before the first show are pre-sale lead-up (a movie opening next
+// week), so they never end the run.
+export function emptyRunEnded(counts, limit) {
+  const firstShow = counts.findIndex(n => n > 0);
+  if (firstShow === -1) return false;
+  const tail = counts.slice(firstShow + 1);
+  let streak = 0;
+  for (const n of tail) streak = n === 0 ? streak + 1 : 0;
+  return streak >= limit;
+}
+
 // Freshness tiers: near dates change fastest and matter most, so their cache
 // expires immediately; far-out dates barely move and can ride for days.
 export const TTL_TIERS = [

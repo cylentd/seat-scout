@@ -27,7 +27,7 @@ import {
   isoPlusDays, matchingShowtimes, compactSeatMap, dateIsClean,
   ttlMs, daysBetween, pairTotals, sameTarget, targetKey,
   observeResults, appendHistory, pairlessStreak, calendarDates, calendarIsTheatreWide,
-  expandTargets, needsSeatMap,
+  expandTargets, needsSeatMap, emptyRunEnded,
 } from './scan-core.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -260,14 +260,15 @@ async function scanOneTarget(target, { fresh, start, today, isPrimary }) {
   let history = [];
   try { if (existsSync(historyPath)) history = JSON.parse(readFileSync(historyPath, 'utf8')); } catch { /* corrupt -> no skips */ }
 
-  let emptyStreak = 0;
+  const showCounts = [];
   const observedIds = new Set();
   for (const date of dates) {
     if (resultsByDate.has(date)) {
       const cached = resultsByDate.get(date);
       const ageH = Math.round((Date.now() - new Date(cached.scannedAt).getTime()) / 3600_000);
       console.log(`${date}: using previous result (${cached.shows.length} shows, ${ageH}h old)`);
-      if (cached.shows.length === 0 && ++emptyStreak >= fd.stopAfterEmptyDays) break; else if (cached.shows.length) emptyStreak = 0;
+      showCounts.push(cached.shows.length);
+      if (emptyRunEnded(showCounts, fd.stopAfterEmptyDays)) break;
       continue;
     }
     process.stdout.write(`${date}: `);
@@ -305,8 +306,8 @@ async function scanOneTarget(target, { fresh, start, today, isPrimary }) {
         }
       }
       console.log(` ${shows.length} show(s)`);
-      if (shows.length === 0) { if (++emptyStreak >= fd.stopAfterEmptyDays) { resultsByDate.set(date, out); save(); console.log(`No ${fd.formatFilter} shows for ${fd.stopAfterEmptyDays} straight days — end of run reached.`); break; } }
-      else emptyStreak = 0;
+      showCounts.push(shows.length);
+      if (emptyRunEnded(showCounts, fd.stopAfterEmptyDays)) { resultsByDate.set(date, out); save(); console.log(`No ${fd.formatFilter} shows for ${fd.stopAfterEmptyDays} straight days — end of run reached.`); break; }
     } catch (e) {
       out.errors.push(e.message);
       console.log(`ERROR: ${e.message.split('\n')[0]}`);
