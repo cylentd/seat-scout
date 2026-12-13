@@ -2,8 +2,9 @@
 
 Finds showtimes with good adjacent seats for hard-to-get movies, so you don't have to
 click through every date and time yourself. A local scanner watches a **watchlist** of
-movies × theatres (since 2026-12-12: Dune: Part Three in IMAX 70mm and IMAX, and Avengers:
-Doomsday in Dolby Cinema, at three Bay Area houses) and publishes counts-only **signals** to a static public site. All knobs live in
+movies × theatres (since 2026-12-12, South Bay first: Dune: Part Three in IMAX at AMC
+Mercado, Sunnyvale and Saratoga plus IMAX 70mm at Regal Hacienda Crossings; Avengers:
+Doomsday in Dolby Cinema and Infinity Vision at the same three AMCs) and publishes counts-only **signals** to a static public site. All knobs live in
 `config.json`.
 
 ## How it works

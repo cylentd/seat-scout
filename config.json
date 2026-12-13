@@ -9,7 +9,7 @@
     "theaterSlug": "regal-hacienda-crossings-screenx-imax-and-rpx-aaopk",
     "chainCode": "REGL",
     "movieTitleMatch": "Dune: Part Three",
-    "movieId": 245188,
+    "movieId": 244800,
     "formatFilter": "IMAX 70MM",
     "scanDays": 40,
     "stopAfterEmptyDays": 4,
@@ -27,6 +27,9 @@
     "theatres": [
       { "id": "AAOPK", "name": "Regal Hacienda Crossings", "chainCode": "REGL", "slug": "regal-hacienda-crossings-screenx-imax-and-rpx-aaopk", "metro": "bay", "city": "Dublin", "lat": 37.7057, "lng": -121.8955, "directBooking": { "label": "Regal", "url": "https://www.regmovies.com/theatres/regal-hacienda-crossings-0347" } },
       { "id": "AANEM", "name": "AMC Metreon 16", "chainCode": "AMC", "slug": "amc-metreon-16-aanem", "metro": "bay", "city": "San Francisco", "lat": 37.7846, "lng": -122.4034 },
+      { "id": "AADYN", "name": "AMC Mercado 20", "chainCode": "AMC", "slug": "amc-mercado-20-aadyn", "metro": "bay", "city": "Santa Clara", "lat": 37.3893, "lng": -121.9796 },
+      { "id": "AAYTC", "name": "AMC Sunnyvale 12", "chainCode": "AMC", "slug": "amc-sunnyvale-12-aaytc", "metro": "bay", "city": "Sunnyvale", "lat": 37.3770, "lng": -122.0300 },
+      { "id": "AAECU", "name": "AMC Saratoga 14", "chainCode": "AMC", "slug": "amc-saratoga-14-aaecu", "metro": "bay", "city": "San Jose", "lat": 37.2907, "lng": -121.9917 },
       { "id": "AAQQA", "name": "AMC Bay Street 16", "chainCode": "AMC", "slug": "amc-bay-street-16-aaqqa", "metro": "bay", "city": "Emeryville", "lat": 37.8340, "lng": -122.2930 },
       { "id": "AAACD", "name": "TCL Chinese Theatres and IMAX", "chainCode": "", "metro": "la", "city": "Hollywood", "lat": 34.1022, "lng": -118.3410 },
       { "id": "AAAWX", "name": "Universal Cinema, an AMC Theatre", "chainCode": "AMC", "metro": "la", "city": "Universal City", "lat": 34.1365, "lng": -118.3536 },
@@ -35,26 +38,34 @@
       { "id": "AABTB", "name": "Regal Irvine Spectrum", "chainCode": "REGL", "metro": "la", "city": "Irvine", "lat": 33.6505, "lng": -117.7438 }
     ],
     "_movies_note": "The Odyssey (241386, IMAX 70MM at all 7 pool theatres) dropped 2026-12-12, months past release. Dune 3 and Avengers: Doomsday both open 2026-12-18 ('Dunesday'). Dune has the exclusive US IMAX window, so Avengers gets no US IMAX; Dolby Cinema is its premium format.",
+    "_south_bay_note": "2026-12-12 scout (95051, Dec 18): South Bay first. No IMAX 70mm in the South Bay; Hacienda is the nearest 70mm house. Format names below are Fandango's, as the scout printed them. Metreon and Bay Street stay in the pool but are not scanned.",
     "movies": [
       {
-        "_note": "Fandango lists the 70mm film run as its own title, 'Dune: Part Three - The IMAX 70MM Experience' (movieId 245188). The scarcest seats: Metreon's 7 PM shows Dec 17-20 sold out in minutes.",
-        "title": "Dune: Part Three", "match": "Dune: Part Three", "movieId": 245188,
+        "_note": "70mm shows are listed under the main title (movieId 244800), not the separate '70MM Experience' title (245188) that the scout did not find.",
+        "title": "Dune: Part Three", "match": "Dune: Part Three", "movieId": 244800,
         "formats": ["IMAX 70MM"],
-        "theatres": ["AAOPK", "AANEM"],
+        "theatres": ["AAOPK"],
         "mode": "seats"
       },
       {
-        "_note": "Digital IMAX under the main title (movieId 244800). 70mm shows are also tagged 'IMAX', so excludeFormats keeps them out of this target.",
+        "_note": "Digital IMAX. 70mm shows are also tagged 'IMAX', so excludeFormats keeps them out of this target.",
         "title": "Dune: Part Three", "match": "Dune: Part Three", "movieId": 244800,
         "formats": ["IMAX"], "excludeFormats": ["IMAX 70MM"],
-        "theatres": ["AAOPK", "AANEM"],
+        "theatres": ["AADYN", "AAYTC", "AAECU"],
         "mode": "seats"
       },
       {
-        "_note": "Format name 'Dolby Cinema' is unverified against Fandango's filterName: if the first scan finds 0 shows, check the landing page's 'Playing now' formats and fix it here.",
+        "_note": "No US IMAX for Avengers; Dolby Cinema is AMC's premium room.",
         "title": "Avengers: Doomsday", "match": "Avengers: Doomsday", "movieId": 237176,
         "formats": ["Dolby Cinema"],
-        "theatres": ["AAQQA", "AANEM"],
+        "theatres": ["AADYN", "AAYTC", "AAECU"],
+        "mode": "seats"
+      },
+      {
+        "_note": "Infinity Vision: Disney's certification of premium large-format rooms (AMC PRIME, Cinemark XD, Regal RPX), its stand-in for IMAX. A Dolby room may carry both tags; excludeFormats keeps such a show in the Dolby target only, so it costs one seat map, not two.",
+        "title": "Avengers: Doomsday", "match": "Avengers: Doomsday", "movieId": 237176,
+        "formats": ["Infinity Vision"], "excludeFormats": ["Dolby Cinema"],
+        "theatres": ["AADYN", "AAYTC", "AAECU"],
         "mode": "seats"
       }
     ]
