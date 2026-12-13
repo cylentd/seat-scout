@@ -443,9 +443,9 @@
   function render() {
     if (!state.data) return;
     derive(state.data);
-    const m = /^#\/t\/([A-Za-z0-9_-]+)(?:\/([^/]+)\/([^/]+))?/.exec(location.hash);
+    const m = /^#\/t\/(?<id>[A-Za-z0-9_-]+)(?:\/(?<movie>[^/]+)\/(?<format>[^/]+))?/.exec(location.hash); // magic-ok: 0-9 is a character range, not a number
     const dec = (s) => { try { return s ? decodeURIComponent(s) : null; } catch { return null; } };
-    app.innerHTML = m ? renderTheatre(state.data, m[1], dec(m[2]), dec(m[3])) : renderLanding(state.data);
+    app.innerHTML = m ? renderTheatre(state.data, m.groups.id, dec(m.groups.movie), dec(m.groups.format)) : renderLanding(state.data);
     if (m) window.scrollTo({ top: 0 });
   }
   window.addEventListener('hashchange', render);
