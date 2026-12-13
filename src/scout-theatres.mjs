@@ -22,7 +22,7 @@ async function main() {
   const loc = parseLocationQuery(where);
   if (!loc) throw new Error('Usage: npm run scout-theatres -- <zip | "City, ST"> [--date=YYYY-MM-DD]');
   const dateArg = (args.find(a => a.startsWith('--date=')) || '').slice('--date='.length);
-  if (dateArg && !/^\d{4}-\d{2}-\d{2}$/.test(dateArg)) throw new Error(`--date wants YYYY-MM-DD, got "${dateArg}"`);
+  if (dateArg && !/^\d{4}-\d{2}-\d{2}$/.test(dateArg)) throw new Error(`--date wants YYYY-MM-DD, got "${dateArg}"`); // magic-ok: regex quantifiers spell the YYYY-MM-DD shape
   const date = dateArg || new Date().toLocaleDateString('sv-SE');
 
   await ensureChromeReady(cfg);
