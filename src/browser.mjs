@@ -2,18 +2,39 @@
 // via the agent-browser CLI. All Regal API calls happen in-page on regmovies.com so
 // they carry real-browser credentials and pass Cloudflare.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { closeSync, existsSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+// Run one agent-browser CLI call and return { status, stdout, stderr }.
+// The CLI's first call in a session starts a background daemon that inherits
+// the caller's output handles. Read through pipes, spawnSync would wait for
+// the daemon to exit too, which froze scans at startup (2026-12-12). Output
+// goes to files instead, so the call returns when the CLI itself exits.
+function runAgentBrowser(cfg, cliArgs, input) {
+  const args = ['--session', cfg.browserSession, '--cdp', String(cfg.cdpPort), ...cliArgs];
+  const dir = mkdtempSync(path.join(tmpdir(), 'seat-scout-ab-'));
+  const outPath = path.join(dir, 'out'), errPath = path.join(dir, 'err');
+  const out = openSync(outPath, 'w'), err = openSync(errPath, 'w');
+  try {
+    const r = spawnSync(cfg.agentBrowserBin || 'agent-browser', args, {
+      input: input ?? '',
+      stdio: ['pipe', out, err],
+      shell: true,
+      windowsHide: true,
+    });
+    if (r.error) throw r.error;
+    closeSync(out); closeSync(err);
+    return { status: r.status, stdout: readFileSync(outPath, 'utf8'), stderr: readFileSync(errPath, 'utf8') };
+  } finally {
+    try { closeSync(out); } catch { /* already closed */ }
+    try { closeSync(err); } catch { /* already closed */ }
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 export function evalInChrome(cfg, script) {
-  const args = ['--session', cfg.browserSession, '--cdp', String(cfg.cdpPort), 'eval', '--stdin'];
-  const r = spawnSync('agent-browser', args, {
-    input: script,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-    shell: true,
-  });
-  if (r.error) throw r.error;
+  const r = runAgentBrowser(cfg, ['eval', '--stdin'], script);
   if (r.status !== 0) {
     throw new Error(`agent-browser eval failed (exit ${r.status}): ${(r.stderr || r.stdout || '').trim()}`);
   }
@@ -43,9 +64,8 @@ export function reloadPage(cfg) {
 }
 
 function runCli(cfg, cliArgs) {
-  const args = ['--session', cfg.browserSession, '--cdp', String(cfg.cdpPort), ...cliArgs];
-  const r = spawnSync('agent-browser', args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, shell: true });
-  return { status: r.status, stdout: (r.stdout || '').trim(), stderr: (r.stderr || '').trim() };
+  const r = runAgentBrowser(cfg, cliArgs);
+  return { status: r.status, stdout: r.stdout.trim(), stderr: r.stderr.trim() };
 }
 
 // Launch a debug-port Chrome if none is listening — the scanner's prerequisite.
