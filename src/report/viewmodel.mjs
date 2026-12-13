@@ -82,7 +82,7 @@ function unavailableShowVM(cfg, show) {
   const t = fmtShowtime(show.ticketingDate);
   return {
     id: String(show.id),
-    status: show.type === 'soldout' ? 'soldout' : 'unavailable',
+    status: show.type === 'soldout' ? 'soldout' : show.seatMapSkipped ? 'unscanned' : 'unavailable',
     hasMap: false,
     ticketingDate: show.ticketingDate,
     dateISO: t.dateISO,

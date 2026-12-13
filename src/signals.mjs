@@ -25,7 +25,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 function showSignal(s) {
   return {
     id: s.id,
-    status: s.status,                 // available | soldout | unavailable
+    status: s.status,                 // available | soldout | unavailable | unscanned
     dateISO: s.dateISO,
     dayLabel: s.dayLabel,
     timeLabel: s.timeLabel,

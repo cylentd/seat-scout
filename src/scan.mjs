@@ -27,7 +27,7 @@ import {
   isoPlusDays, matchingShowtimes, compactSeatMap, dateIsClean,
   ttlMs, daysBetween, pairTotals, sameTarget, targetKey,
   observeResults, appendHistory, pairlessStreak, calendarDates, calendarIsTheatreWide,
-  expandTargets,
+  expandTargets, needsSeatMap,
 } from './scan-core.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -281,6 +281,11 @@ async function scanOneTarget(target, { fresh, start, today, isPrimary }) {
           out.shows.push(show);
           if (!show.expired && show.type === 'soldout') observedIds.add(String(show.id));
           process.stdout.write(show.type === 'soldout' ? 'S' : 'x');
+          continue;
+        }
+        if (!needsSeatMap(show, fd)) {
+          out.shows.push({ ...show, seatMapSkipped: true });
+          process.stdout.write('-');
           continue;
         }
         const prevShow = prevShows.get(show.id);

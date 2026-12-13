@@ -436,9 +436,24 @@ script receives a serialised copy, so the legend, badges, and maps can't drift.
 - `partySize` — the adjacent-group size the classifier counts (2 = pairs).
 - `politeness` — the request budget; see the section above.
 
+- `watchlist.seatMapsFor` — `"doable"` fetches seat maps only for weekend and weekday
+  5 PM+ shows. Work-hours shows stay listed as "Not checked" and cost no request.
+  Leave it out to map every show.
+
 ## Adding a movie or theatre
 
-1. Find the theatre's Fandango id (the 5-letter code in its Fandango URL) and add it to
-   `watchlist.theatres` with `metro`, `city`, `lat`, `lng`.
+Scout wide, then scan narrow. One request lists every nearby theatre playing a watched
+movie, with Fandango's exact format names (`*` marks a tracked one). The scan Chrome
+must be running:
+
+```
+npm run scout-theatres -- 94103 --date=2026-12-18
+```
+
+Pick the 3-5 houses worth a seat scan from that list. Every added theatre costs one
+showtimes request per date (shared by all movies there) plus one seat map per show.
+
+1. Find the theatre's Fandango id (the 5-letter code in its Fandango URL, or the
+   scout's output) and add it to `watchlist.theatres` with `metro`, `city`, `lat`, `lng`.
 2. Add or edit a `watchlist.movies` entry listing that theatre id and the formats to track.
 3. `npm run all` — the next scan picks it up, the report and `signals.json` follow.

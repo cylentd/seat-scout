@@ -242,6 +242,13 @@ test('a show with no seat map and not sold out says "No seat data"', () => {
   assert.equal(count(html, 'class="show static"'), 1);
 });
 
+test('a show skipped for its work-hours time says "Not checked (work hours)"', () => {
+  const skipped = { ...makeShow({ id: 1, ticketingDate: '2026-08-03+13:00' }), seatMapSkipped: true };
+  const html = renderScan(oneDay([skipped]));
+  assert.equal(count(html, '<span class="tier none">Not checked (work hours)</span>'), 1);
+  assert.equal(count(html, 'No seat data'), 0);
+});
+
 test('a mapped show with no open seat at all says "Sold out", not "Singles"', () => {
   const html = renderScan(oneDay([makeShow({ id: 1, ticketingDate: '2026-08-01+15:00', seats: auditorium() })]));
   assert.equal(count(html, '<span class="tier none">Sold out</span>'), 1);

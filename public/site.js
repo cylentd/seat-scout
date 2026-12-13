@@ -116,6 +116,7 @@
 
   const pill = (show) => {
     if (show.status === 'soldout') return `<span class="pill sold">Sold out</span>`;
+    if (show.status === 'unscanned') return `<span class="pill none">Not checked</span>`;
     if (show.status !== 'available') return `<span class="pill none">Unavailable</span>`;
     const k = seatTier(show), t = k && TIER[k];
     if (!t) return `<span class="pill none">${state.party === 'pair' ? 'No two together' : 'Front rows only'}</span>`;

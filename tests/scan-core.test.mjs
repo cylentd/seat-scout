@@ -4,7 +4,7 @@ import {
   isoPlusDays, matchingShowtimes, compactSeatMap, dateIsClean,
   ttlMs, daysBetween, pairTotals, targetKey, listMovies,
   observeResults, appendHistory, pairlessStreak, computeTrend, calendarDates,
-  expandTargets,
+  expandTargets, needsSeatMap,
 } from '../src/scan-core.mjs';
 import { cfg, auditorium, makeShow } from './helpers.mjs';
 
@@ -736,4 +736,28 @@ test('expandTargets carries a movie\'s excludeFormats into each of its targets, 
   const [alpha, beta] = expandTargets(c);
   assert.deepEqual(alpha.fandango.excludeFormats, ['IMAX 70MM']);
   assert.equal('excludeFormats' in beta.fandango, false);
+});
+
+// README "Ranking": doable = weekend, or a weekday start at 5 PM or later.
+// 2026-08-03 is a Monday, 2026-08-01 a Saturday.
+test('needsSeatMap: with seatMapsFor "doable", only a weekday start before 5 PM is skipped', () => {
+  const doable = { ...fd, seatMapsFor: 'doable' };
+  assert.equal(needsSeatMap({ ticketingDate: '2026-08-03+16:59' }, doable), false);
+  assert.equal(needsSeatMap({ ticketingDate: '2026-08-03+17:00' }, doable), true);
+  assert.equal(needsSeatMap({ ticketingDate: '2026-08-01+11:00' }, doable), true);
+});
+
+test('needsSeatMap: without seatMapsFor every show gets a seat map', () => {
+  assert.equal(needsSeatMap({ ticketingDate: '2026-08-03+13:00' }, fd), true);
+});
+
+test('dateIsClean: an available show whose seat map was skipped on purpose is not a gap', () => {
+  const skipped = { ...makeShow({ id: 1, ticketingDate: '2026-08-03+13:00' }), seatMapSkipped: true };
+  assert.equal(dateIsClean({ shows: [skipped], errors: [] }), true);
+});
+
+test('expandTargets carries the watchlist\'s seatMapsFor into every target', () => {
+  const c = { watchlist: { seatMapsFor: 'doable', theatres: [{ id: 'T1', name: 'One' }],
+    movies: [{ title: 'Alpha', match: 'Al', formats: ['F1'] }] } };
+  assert.equal(expandTargets(c)[0].fandango.seatMapsFor, 'doable');
 });

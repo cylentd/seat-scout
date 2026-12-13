@@ -9,6 +9,7 @@
     "scan": "node src/scan.mjs",
     "watch": "node src/scan.mjs --watch",
     "drops": "node src/drop-watch.mjs",
+    "scout-theatres": "node src/scout-theatres.mjs",
     "bot": "node src/discord-bot.mjs",
     "report": "node src/report.mjs",
     "signals": "node src/signals.mjs",

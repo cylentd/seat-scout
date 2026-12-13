@@ -38,6 +38,7 @@ const groupNoun = (partySize, plural) =>
 // bookable group exists here"; non-bookable states stay as plain muted text.
 function tierPill(show, partySize) {
   if (show.status === 'soldout') return '<span class="tier none">Sold out</span>';
+  if (show.status === 'unscanned') return '<span class="tier none">Not checked (work hours)</span>';
   const b = show.badges[0];
   if (b) {
     const plural = b.count === 1 ? groupNoun(partySize, false) : `separate ${groupNoun(partySize, true)}`;

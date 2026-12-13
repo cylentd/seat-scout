@@ -18,7 +18,9 @@
   },
   "watchlist": {
     "_comment": "expandTargets() turns each movie x its theatres x its formats into one target (same shape as the legacy top-level 'fandango' block). 'theatres' is a POOL of metadata; each movie references the subset it cares about by id, because scarcity is per-movie. 'mode': 'seats' tracks seat-pair quality; 'onsale' watches cheaply for tickets to open, then seats. Scan-window knobs are shared by every target.",
-    "scanDays": 40,
+    "_lean_note": "2026-12-12: scanDays 40 -> 14 (premium seats loosen after opening weeks; the drop watcher still catches run extensions) and seatMapsFor 'doable' (seat maps only for weekend and weekday 5 PM+ shows; work-hours shows stay listed as 'Not checked'). Remove seatMapsFor to map every show.",
+    "scanDays": 14,
+    "seatMapsFor": "doable",
     "stopAfterEmptyDays": 4,
     "skipPairlessAfter": 2,
     "_theatres_note": "city/lat/lng feed the public site's nearest-first sort (haversine, ~1 km accuracy is plenty). metro groups the Bay Area / LA filter. slug (when known) builds the theatre's Fandango page link.",

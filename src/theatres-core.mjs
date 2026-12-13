@@ -101,6 +101,28 @@ export function parseNearbyTheatres(json) {
     .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
 }
 
+// The scout (src/scout-theatres.mjs): which nearby theatres play a watched movie,
+// with every format Fandango lists for it and the watched ones among them.
+// Titles match exactly as the scanner matches them (case-insensitive pattern).
+// A title listed twice in the watchlist is one movie with both entries' formats.
+// Theatres that play no watched movie are dropped; order (nearest first) is kept.
+export function watchlistHits(theatres, movies) {
+  const byTitle = new Map();
+  for (const mv of movies) {
+    const m = byTitle.get(mv.title) || { title: mv.title, re: new RegExp(mv.match, 'i'), formats: new Set() };
+    for (const f of mv.formats || []) m.formats.add(f);
+    byTitle.set(mv.title, m);
+  }
+  return theatres
+    .map(t => ({
+      ...t,
+      hits: [...byTitle.values()].flatMap(m => t.movies
+        .filter(tm => m.re.test(tm.title))
+        .map(tm => ({ movie: m.title, title: tm.title, formats: tm.formats, watched: tm.formats.filter(f => m.formats.has(f)) }))),
+    }))
+    .filter(t => t.hits.length);
+}
+
 const normTitle = (t) => String(t || '').replace(/\s*\(\d{4}\)\s*$/, '').trim().toLowerCase();
 
 // Badge each theatre for the wizard's current pick. playsMovie/playsFormat are

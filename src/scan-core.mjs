@@ -1,6 +1,6 @@
 // Pure scanner logic — no network, no browser, no filesystem. Extracted from
 // scan.mjs so the pipeline can be unit-tested without touching Fandango.
-import { analyzeShow } from './classify.mjs';
+import { analyzeShow, practicality } from './classify.mjs';
 
 export function isoPlusDays(base, n) {
   const d = new Date(base + 'T12:00:00Z');
@@ -52,7 +52,15 @@ export function compactSeatMap(sm) {
 
 export function dateIsClean(res) {
   return res && !res.errors?.length &&
-    res.shows.every(s => s.error == null && (s.type !== 'available' || s.expired || s.seatMap));
+    res.shows.every(s => s.error == null && (s.type !== 'available' || s.expired || s.seatMap || s.seatMapSkipped));
+}
+
+// seatMapsFor "doable" spends seat-map requests only on times you can attend
+// (README "Ranking": weekends, and weekday starts from 5 PM). Work-hours shows
+// stay listed, marked seatMapSkipped, with no request sent.
+export const SEAT_MAPS_DOABLE = 'doable';
+export function needsSeatMap(show, fd) {
+  return fd.seatMapsFor !== SEAT_MAPS_DOABLE || practicality(show.ticketingDate) === 0;
 }
 
 // Freshness tiers: near dates change fastest and matter most, so their cache
@@ -135,6 +143,7 @@ export function expandTargets(cfg) {
             scanDays, stopAfterEmptyDays, skipPairlessAfter,
             // A 70mm show is also tagged "IMAX"; an IMAX target excludes it.
             ...(mv.excludeFormats ? { excludeFormats: mv.excludeFormats } : {}),
+            ...(w.seatMapsFor ? { seatMapsFor: w.seatMapsFor } : {}),
           },
         });
       }

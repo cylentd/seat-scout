@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseLocationQuery, locationKey, theatresNearPath,
-  parseNearbyTheatres, annotateForTarget,
+  parseNearbyTheatres, annotateForTarget, watchlistHits,
 } from '../src/theatres-core.mjs';
 
 test('parseLocationQuery accepts ZIPs and City, ST', () => {
@@ -292,4 +292,34 @@ test('annotateForTarget keeps each theatre intact and returns new objects', () =
   assert.equal(out.theaterId, 'AAAAA');
   assert.equal('playsMovie' in t, false);
   assert.notEqual(out, t);
+});
+
+// The scout: which nearby theatres play a watched movie, in which of Fandango's
+// format names. Titles match the way the scanner matches them (case-insensitive
+// pattern); one watchlist title listed twice is one movie with both entries' formats.
+const watched = [
+  { title: 'Dune: Part Three', match: 'Dune: Part Three', formats: ['IMAX 70MM'] },
+  { title: 'Dune: Part Three', match: 'Dune: Part Three', formats: ['IMAX'] },
+  { title: 'Avengers: Doomsday', match: 'Avengers: Doomsday', formats: ['Dolby Cinema'] },
+];
+const theatre = (name, movies) => ({ name, theaterId: name.toUpperCase(), movies });
+
+test('watchlistHits lists each watched movie a theatre plays, its formats, and the watched ones', () => {
+  const [a] = watchlistHits([theatre('a', [
+    { title: 'dune: part three', formats: ['IMAX', 'Dolby Cinema'] },
+    { title: 'Dune: Part Three - The IMAX 70MM Experience', formats: ['IMAX 70MM', 'IMAX'] },
+  ])], watched);
+  assert.deepEqual(a.hits, [
+    { movie: 'Dune: Part Three', title: 'dune: part three', formats: ['IMAX', 'Dolby Cinema'], watched: ['IMAX'] },
+    { movie: 'Dune: Part Three', title: 'Dune: Part Three - The IMAX 70MM Experience', formats: ['IMAX 70MM', 'IMAX'], watched: ['IMAX 70MM', 'IMAX'] },
+  ]);
+});
+
+test('watchlistHits keeps a theatre that plays the movie in none of the watched formats, and drops one that plays no watched movie', () => {
+  const out = watchlistHits([
+    theatre('near', [{ title: 'Wicked: For Good', formats: ['IMAX'] }]),
+    theatre('far', [{ title: 'Avengers: Doomsday', formats: ['Dolby Cinema @ AMC'] }]),
+  ], watched);
+  assert.deepEqual(out.map(t => t.name), ['far']);
+  assert.deepEqual(out[0].hits[0].watched, []);
 });

@@ -322,3 +322,11 @@ test('meta direct booking passes through, null when unset', () => {
   assert.deepEqual(buildReportModel({ ...cfg, directBooking: direct }, makeScan()).meta.directBooking, direct);
   assert.equal(model().meta.directBooking, null);
 });
+
+test('a show skipped for its work-hours time is "unscanned", not unavailable or available', () => {
+  const skipped = { ...makeShow({ id: 50, ticketingDate: '2026-08-03+13:00' }), seatMapSkipped: true };
+  const m = buildReportModel(cfg, oneDay([skipped]));
+  assert.equal(byId(m)['50'].status, 'unscanned');
+  assert.equal(byId(m)['50'].hasMap, false);
+  assert.equal(m.stats.available, 0);
+});
