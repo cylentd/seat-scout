@@ -176,11 +176,16 @@
     const marquee = `
       <section class="marquee" aria-label="Seat Scout">
         <h1><span class="line">Where the</span><span class="line">good seats</span><span class="line">are left.</span></h1>
-        <div class="sub">
-          <div class="cta">
-            <a class="btn gold" href="#theatres">See showtimes ${svg('arrow')}</a>
-          </div>
-        </div>
+        <nav class="sub now-row" aria-label="Movies">
+          ${data.movies.map((m, i) => {
+            const n = new Set(m.theatres.filter(t => t.onSale).map(t => t.id)).size;
+            return `<a class="now${m.poster ? '' : ' no-poster'}" href="#movie-${i}">
+              ${m.poster ? `<img src="${esc(m.poster)}" alt="" width="64" height="96" referrerpolicy="no-referrer">` : ''}
+              <span class="now-title">${esc(m.title)}</span>
+              <span class="now-meta">${n ? `${n} theatre${n === 1 ? '' : 's'}` : 'Not on sale yet'}</span>
+            </a>`;
+          }).join('')}
+        </nav>
         <div class="ticker" aria-hidden="true"><div class="track">${tick}${tick}</div></div>
       </section>`;
 
@@ -209,7 +214,7 @@
       </div>`;
 
     let cardIndex = 0;
-    const movies = data.movies.map(m => {
+    const movies = data.movies.map((m, i) => {
       // A theatre tracked in two formats has one card per format. A format with
       // no showtimes there is dropped when the theatre's other format has some
       // (Sunnyvale lists Avengers as Dolby only); a theatre with nothing at all
@@ -229,11 +234,10 @@
       const onSale = m.theatres.some(t => t.onSale);
       const houseCount = new Set(ths.map(t => t.id)).size;
       return `
-        <section class="movie">
+        <section class="movie" id="movie-${i}">
           <div class="movie-head${m.poster ? ' has-poster' : ''}">
             ${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="${esc(m.title)} poster" width="140" height="210" loading="lazy" referrerpolicy="no-referrer">` : ''}
             <div class="movie-info">
-              <span class="eyebrow">Now showing</span>
               <h2>${esc(m.title)}</h2>
               ${m.formats.map(f => `<span class="badge">${esc(f)}</span>`).join('')}
               <span class="span">${houseCount} theatre${houseCount === 1 ? '' : 's'}${onSale ? ` · through ${esc(shortDate(m.lastDate))}` : ' · not on sale yet'}</span>

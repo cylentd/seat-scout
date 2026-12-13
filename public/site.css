@@ -121,6 +121,22 @@ main {
 .marquee .sub p { margin: 0; color: var(--muted); font-size: 1rem; max-width: 54ch; text-wrap: pretty; }
 .marquee .sub p strong { color: var(--ivory); font-weight: 500; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* the two (or more) movies on the bill, each a jump to its section */
+.marquee .now-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.now {
+  flex: 1 1 240px; max-width: 340px; display: grid; grid-template-columns: 48px 1fr; gap: 2px 14px; align-items: center;
+  min-height: var(--tap); padding: 8px 16px 8px 8px; border-radius: 8px; text-decoration: none;
+  border: 1px solid var(--line-2); background: var(--house-2); color: var(--ivory);
+  transition: transform .15s, border-color .15s;
+}
+.now.no-poster { grid-template-columns: 1fr; padding-left: 16px; }
+.now img { grid-row: span 2; width: 48px; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; background: var(--house); }
+.now-title { align-self: end; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 1.2rem; line-height: 1; letter-spacing: .01em; }
+.now-meta { align-self: start; color: var(--muted); font-size: .82rem; }
+.now:hover { border-color: var(--gold); transform: translateY(-1px); }
+.now:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.movie { scroll-margin-top: 16px; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--tap);
   padding: 10px 16px; border-radius: 6px; text-decoration: none; cursor: pointer;
@@ -151,6 +167,10 @@ main {
   .marquee h1 { font-size: clamp(3.4rem, 9vw, 6.4rem); }
   .marquee .sub { grid-template-columns: minmax(0, 1fr) auto; gap: 18px 40px; align-items: end; margin: 22px 0 26px; }
   .marquee .sub p { font-size: 1.08rem; }
+  .marquee .now-row { gap: 16px; }
+  .now { grid-template-columns: 64px 1fr; }
+  .now img { width: 64px; }
+  .now-title { font-size: 1.5rem; }
   .ticker { margin: 0 calc(-1 * clamp(24px, 5vw, 56px)); padding: 10px 0; font-size: .8rem; letter-spacing: .06em; }
   .ticker span { padding: 0 22px; }
   .ticker span::before { margin-right: 22px; font-size: .6rem; }
